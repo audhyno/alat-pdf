@@ -1,0 +1,743 @@
+<!DOCTYPE html>
+<html lang="id">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>Alat PDF · JPG, Word, Excel, PPT ke PDF, gabung, pisah, kompres</title>
+<meta name="description" content="Ubah JPG, PNG, Word, Excel, dan PowerPoint jadi PDF, PDF jadi gambar, gabung, pisah, kompres, atur halaman, beri nomor, tanda air, dan tanda tangan. Semua diproses di browser, file tidak di-upload.">
+<meta name="theme-color" content="#ffffff">
+<link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 64 64'%3E%3Crect width='64' height='64' rx='16' fill='%23e0322b'/%3E%3Cpath d='M21 13h15l9 9v29H21z' fill='%23fff'/%3E%3Cpath d='M36 13v9h9' fill='%23ffd2cc'/%3E%3Cpath d='M27 33h12M27 40h12M27 26h5' stroke='%23e0322b' stroke-width='3.5' stroke-linecap='round'/%3E%3C/svg%3E">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Figtree:wght@400;500;600;700;800&display=swap" rel="stylesheet">
+<link rel="modulepreload" href="vendor/pdfjs/pdf.min.mjs">
+<style>
+:root{
+  --bg:#f4f5f8; --card:#fff; --ink:#14161b; --muted:#626976; --line:#e2e5eb; --soft:#eff1f5; --soft2:#f7f8fa;
+  --pri:#e0322b; --pri-ink:#b42318; --pri-bg:#fdeeec;
+  --ok:#0f7b48; --ok-bg:#e4f5eb; --warn:#8a5300; --warn-bg:#fff3dd; --info-bg:#eef3ff;
+  --r:16px; --sh:0 1px 2px rgba(20,22,27,.05),0 10px 30px -18px rgba(20,22,27,.28);
+}
+*{box-sizing:border-box}
+[hidden]{display:none!important}
+html{-webkit-text-size-adjust:100%}
+body{margin:0;background:var(--bg);color:var(--ink);font:400 15.5px/1.5 Figtree,system-ui,-apple-system,"Segoe UI",sans-serif}
+button,input,select,textarea{font:inherit;color:inherit}
+button{cursor:pointer}
+button:disabled{opacity:.45;cursor:not-allowed}
+:focus-visible{outline:3px solid #f59e94;outline-offset:2px}
+a{color:var(--pri-ink)}
+svg{flex:none}
+.wrap{max-width:1320px;margin:0 auto;padding:0 20px}
+.num{font-variant-numeric:tabular-nums}
+
+/* tombol */
+.btn{display:inline-flex;align-items:center;justify-content:center;gap:8px;border:1px solid var(--line);background:#fff;border-radius:11px;padding:9px 14px;font-weight:650;font-size:14.5px;line-height:1.2;white-space:nowrap;text-decoration:none;color:var(--ink)}
+.btn:hover:not(:disabled){border-color:#b9bfca}
+.btn svg{width:17px;height:17px}
+.btn.pri{background:var(--pri);border-color:var(--pri);color:#fff}
+.btn.pri:hover:not(:disabled){background:var(--pri-ink);border-color:var(--pri-ink)}
+.btn.besar{padding:13px 18px;font-size:16px;border-radius:13px;width:100%}
+.btn.kecil{padding:6px 10px;font-size:13.5px;border-radius:9px}
+.btn.polos{border-color:transparent;background:transparent}
+.btn.polos:hover:not(:disabled){background:var(--soft)}
+.ikon{display:inline-grid;place-items:center;width:34px;height:34px;border-radius:10px;border:1px solid var(--line);background:#fff;padding:0}
+.ikon svg{width:18px;height:18px}
+.ikon:hover:not(:disabled){background:var(--soft)}
+
+/* header */
+header.top{background:#fff;border-bottom:1px solid var(--line)}
+header.top .wrap{display:flex;align-items:center;gap:12px;min-height:60px}
+.brand{display:flex;align-items:center;gap:10px;font-weight:800;font-size:19px;letter-spacing:-.02em;color:var(--ink);text-decoration:none}
+.brand svg{width:32px;height:32px}
+.pill{font-size:12.5px;font-weight:700;color:var(--ok);background:var(--ok-bg);border-radius:99px;padding:4px 10px;display:inline-flex;gap:6px;align-items:center}
+.pill svg{width:13px;height:13px}
+header .kanan{margin-left:auto;display:flex;gap:8px}
+@media (max-width:560px){.pill{display:none}header .kanan .btn span{display:none}header .kanan .btn{padding:9px 10px}}
+
+/* halaman awal */
+.hero{max-width:820px;margin:0 auto;text-align:center;padding:44px 0 10px}
+.hero h1{font-size:clamp(30px,5.2vw,52px);line-height:1.04;letter-spacing:-.035em;margin:0;font-weight:800}
+.hero h1 em{font-style:normal;color:var(--pri)}
+.hero p{color:var(--muted);font-size:17px;margin:14px auto 0;max-width:40em}
+.drop{display:block;margin:28px auto 0;max-width:820px;background:#fff;border:2px dashed #cbd1da;border-radius:22px;padding:34px 20px;text-align:center;cursor:pointer;transition:border-color .15s,background .15s}
+.drop:hover,.drop.aktif{border-color:var(--pri);background:#fffafa}
+.drop .lg{width:58px;height:58px;margin:0 auto 10px;border-radius:16px;background:var(--pri-bg);display:grid;place-items:center;color:var(--pri)}
+.drop .lg svg{width:30px;height:30px}
+.drop b{display:block;font-size:19px;font-weight:750}
+.drop .btn{margin:14px 0 8px}
+.drop small{display:block;color:var(--muted);font-size:13.5px}
+.sek{margin:42px 0 0}
+.sek h2{font-size:14px;text-transform:uppercase;letter-spacing:.08em;color:var(--muted);margin:0 0 12px;font-weight:750}
+.tiles{display:grid;grid-template-columns:repeat(auto-fill,minmax(215px,1fr));gap:12px}
+.tile{display:flex;gap:13px;align-items:flex-start;text-align:left;background:#fff;border:1px solid var(--line);border-radius:var(--r);padding:15px;transition:transform .12s,box-shadow .12s,border-color .12s}
+.tile:hover{transform:translateY(-2px);box-shadow:var(--sh);border-color:#d3d8e0}
+.tile .ic{width:42px;height:42px;border-radius:12px;display:grid;place-items:center;flex:none;background:var(--c-bg,var(--pri-bg));color:var(--c,var(--pri))}
+.tile .ic svg{width:22px;height:22px}
+.tile b{display:block;font-size:15.5px;font-weight:750;line-height:1.25}
+.tile span{display:block;color:var(--muted);font-size:13.5px;margin-top:3px;line-height:1.4}
+.janji{display:grid;grid-template-columns:repeat(auto-fit,minmax(240px,1fr));gap:14px;margin:42px 0 0}
+.janji div{display:flex;gap:12px;align-items:flex-start}
+.janji svg{width:22px;height:22px;color:var(--ok);margin-top:2px}
+.janji b{display:block;font-weight:750}
+.janji span{color:var(--muted);font-size:14px}
+.faq{max-width:820px;margin:44px auto 0}
+.faq h2{font-size:22px;letter-spacing:-.02em;margin:0 0 10px}
+.faq details{background:#fff;border:1px solid var(--line);border-radius:14px;padding:0 16px;margin-bottom:8px}
+.faq summary{cursor:pointer;padding:14px 0;font-weight:650;list-style:none;display:flex;justify-content:space-between;gap:12px}
+.faq summary::-webkit-details-marker{display:none}
+.faq summary::after{content:"+";font-size:20px;line-height:1;color:var(--muted)}
+.faq details[open] summary::after{content:"−"}
+.faq details p{margin:0 0 14px;color:#3b414c}
+footer.kaki{color:var(--muted);font-size:13.5px;text-align:center;padding:40px 20px 50px}
+footer.kaki p{margin:4px 0}
+
+/* ruang kerja */
+.tabs{position:sticky;top:0;z-index:20;background:rgba(244,245,248,.92);backdrop-filter:blur(8px);-webkit-backdrop-filter:blur(8px);border-bottom:1px solid var(--line)}
+.tabs .wrap{display:flex;gap:6px;overflow-x:auto;scrollbar-width:none;padding-top:10px;padding-bottom:10px}
+.tabs .wrap::-webkit-scrollbar{display:none}
+.tab{position:relative;display:inline-flex;align-items:center;gap:7px;border:1px solid transparent;background:transparent;border-radius:10px;padding:8px 12px;font-weight:650;font-size:14.5px;color:#454b56;white-space:nowrap}
+.tab svg{width:17px;height:17px}
+.tab:hover{background:#fff;border-color:var(--line)}
+.tab[aria-selected="true"]{background:#fff;border-color:var(--line);color:var(--pri-ink);box-shadow:0 1px 2px rgba(0,0,0,.05)}
+.tab .titik{width:7px;height:7px;border-radius:50%;background:var(--pri);position:absolute;top:6px;right:5px}
+.ruang{display:grid;grid-template-columns:minmax(0,1fr) 370px;gap:20px;align-items:start;padding-top:18px;padding-bottom:40px}
+.ringkas{display:flex;align-items:center;gap:8px;flex-wrap:wrap;margin-bottom:12px;min-height:36px}
+.ringkas .info{font-weight:650;color:#3b414c;margin-right:auto}
+.ringkas .info small{font-weight:500;color:var(--muted)}
+.pilihbar{display:flex;align-items:center;gap:6px;flex-wrap:wrap;background:var(--ink);color:#fff;border-radius:13px;padding:8px 10px 8px 14px;margin-bottom:12px;position:sticky;top:62px;z-index:15}
+.pilihbar b{margin-right:auto;font-weight:700}
+.pilihbar .btn{background:rgba(255,255,255,.1);border-color:transparent;color:#fff}
+.pilihbar .btn:hover{background:rgba(255,255,255,.2)}
+.memuat{display:flex;align-items:center;gap:10px;color:var(--muted);font-weight:600}
+.putar{width:18px;height:18px;border:2.5px solid #d6dae1;border-top-color:var(--pri);border-radius:50%;animation:putar .8s linear infinite;flex:none}
+@keyframes putar{to{transform:rotate(360deg)}}
+
+.grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(158px,1fr));gap:14px;align-items:start}
+.hal{position:relative;background:#fff;border:1px solid var(--line);border-radius:14px;padding:9px 9px 7px;user-select:none;-webkit-user-select:none;-webkit-touch-callout:none;touch-action:manipulation;transition:box-shadow .12s,border-color .12s,opacity .12s}
+.hal:hover{border-color:#cfd4dc;box-shadow:var(--sh)}
+.hal.dipilih{border-color:var(--pri);box-shadow:0 0 0 2px var(--pri)}
+.hal.diangkat{opacity:.35}
+.hal:focus-visible{outline:3px solid #f59e94;outline-offset:2px}
+.th{position:relative;border-radius:6px;overflow:hidden;cursor:grab;background:var(--soft2)}
+.th canvas{position:absolute;left:50%;top:50%;transform-origin:50% 50%;background:#fff;box-shadow:0 0 0 1px rgba(20,22,27,.08)}
+.th .ov{position:absolute;pointer-events:none;overflow:visible}
+.th .tunggu{position:absolute;inset:0;display:grid;place-items:center}
+.ov text,.lhal .ov text{font-family:Helvetica,Arial,"Liberation Sans",sans-serif}
+.pilih{position:absolute;top:6px;left:6px;width:26px;height:26px;border-radius:8px;background:rgba(255,255,255,.95);box-shadow:0 0 0 1px rgba(20,22,27,.15);display:grid;place-items:center;cursor:pointer;opacity:0;transition:opacity .12s;z-index:2}
+.pilih input{width:16px;height:16px;margin:0;accent-color:var(--pri);cursor:pointer}
+.hal:hover .pilih,.hal.dipilih .pilih,.ada-pilih .pilih{opacity:1}
+@media (hover:none){.pilih{opacity:.95}}
+.ket{display:flex;align-items:center;gap:6px;margin-top:7px;min-width:0}
+.ket .no{font-weight:750;font-size:13.5px}
+.ket .dot{width:8px;height:8px;border-radius:50%;background:var(--c);flex:none}
+.ket .asal{color:var(--muted);font-size:12.5px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;min-width:0;flex:1}
+.aksi-hal{display:flex;gap:2px;margin-top:4px}
+.aksi-hal button{flex:1;border:0;background:transparent;border-radius:8px;padding:5px 0;color:#59606b;display:grid;place-items:center}
+.aksi-hal button:hover{background:var(--soft);color:var(--ink)}
+.aksi-hal button.hapus:hover{background:var(--pri-bg);color:var(--pri-ink)}
+.aksi-hal svg{width:17px;height:17px}
+.tambah-kartu{border:2px dashed #cdd2da;border-radius:14px;background:transparent;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:6px;color:var(--muted);font-weight:650;min-height:200px;padding:10px;text-align:center}
+.tambah-kartu:hover{border-color:var(--pri);color:var(--pri-ink);background:#fffafa}
+.tambah-kartu svg{width:26px;height:26px}
+.hantu{position:fixed;z-index:100;pointer-events:none;width:120px;border-radius:10px;box-shadow:0 18px 40px -10px rgba(0,0,0,.4);transform:rotate(-3deg);background:#fff;padding:6px}
+.hantu canvas{width:100%;display:block;border-radius:4px}
+body.menyeret,body.menyeret *{cursor:grabbing!important}
+
+/* panel */
+.panel{position:sticky;top:72px;background:#fff;border:1px solid var(--line);border-radius:18px;box-shadow:var(--sh);max-height:calc(100vh - 90px);display:flex;flex-direction:column}
+.panel-isi{padding:18px 18px 6px;overflow:auto}
+.panel h3{margin:0;font-size:19px;letter-spacing:-.02em}
+.panel p.sub{margin:4px 0 14px;color:var(--muted);font-size:14px}
+.f{margin-bottom:15px}
+.f > .lbl{display:flex;justify-content:space-between;align-items:baseline;gap:8px;font-weight:650;font-size:14px;margin-bottom:7px}
+.f > .lbl small{font-weight:500;color:var(--muted)}
+.seg{display:flex;flex-wrap:wrap;gap:4px;background:var(--soft);border-radius:11px;padding:3px}
+.seg button{flex:1 1 auto;border:0;background:transparent;border-radius:8px;padding:7px 9px;font-size:13.5px;font-weight:650;color:#545b66;white-space:nowrap}
+.seg button[aria-pressed="true"]{background:#fff;color:var(--ink);box-shadow:0 1px 2px rgba(0,0,0,.1)}
+.hint{font-size:13px;color:var(--muted);margin:7px 0 0}
+.inp{width:100%;border:1.5px solid var(--line);border-radius:10px;padding:9px 11px;background:#fff;outline:none;font-size:15px}
+.inp:focus{border-color:#f0948b}
+textarea.inp{resize:vertical;min-height:72px}
+.baris{display:flex;gap:8px;align-items:center}
+.baris .inp{flex:1;min-width:0}
+.chips{display:flex;flex-wrap:wrap;gap:6px}
+.chip{border:1px solid var(--line);background:#fff;border-radius:99px;padding:6px 11px;font-size:13.5px;font-weight:650}
+.chip:hover{border-color:#b9bfca}
+.chip[aria-pressed="true"]{background:var(--ink);border-color:var(--ink);color:#fff}
+.opsi{display:grid;gap:7px}
+.opsi button{display:block;text-align:left;border:1.5px solid var(--line);background:#fff;border-radius:12px;padding:10px 12px}
+.opsi button b{display:block;font-size:14.5px}
+.opsi button span{display:block;font-size:13px;color:var(--muted);margin-top:1px}
+.opsi button[aria-pressed="true"]{border-color:var(--pri);background:#fffafa}
+.cek{display:flex;gap:10px;align-items:flex-start;font-weight:600;font-size:14px;cursor:pointer;margin:10px 0 0}
+.cek input{width:18px;height:18px;margin:1px 0 0;accent-color:var(--pri);flex:none}
+.cek small{display:block;font-weight:500;color:var(--muted);font-size:13px}
+.saklar{display:flex;justify-content:space-between;align-items:center;gap:12px;background:var(--soft2);border:1px solid var(--line);border-radius:12px;padding:11px 13px;margin-bottom:15px;cursor:pointer;font-weight:700}
+.saklar input{appearance:none;-webkit-appearance:none;width:42px;height:24px;border-radius:99px;background:#cdd2da;position:relative;margin:0;cursor:pointer;transition:background .15s;flex:none}
+.saklar input::after{content:"";position:absolute;top:3px;left:3px;width:18px;height:18px;border-radius:50%;background:#fff;box-shadow:0 1px 2px rgba(0,0,0,.25);transition:transform .15s}
+.saklar input:checked{background:var(--pri)}
+.saklar input:checked::after{transform:translateX(18px)}
+.mati{opacity:.45;pointer-events:none}
+.posisi{display:grid;grid-template-columns:repeat(3,1fr);gap:5px;width:150px;padding:8px;border:1.5px solid var(--line);border-radius:10px;aspect-ratio:3/4;align-content:space-between;background:#fff}
+.posisi button{height:22px;border:1px solid var(--line);background:var(--soft);border-radius:6px;padding:0}
+.posisi button[aria-pressed="true"]{background:var(--pri);border-color:var(--pri)}
+.rentang{display:flex;align-items:center;gap:10px}
+.rentang input[type=range]{flex:1;accent-color:var(--pri)}
+.rentang output{min-width:44px;text-align:right;font-weight:650;font-size:14px}
+.berkas{list-style:none;margin:0 0 14px;padding:0;border:1px solid var(--line);border-radius:12px;overflow:hidden}
+.berkas li{display:flex;align-items:center;gap:10px;padding:9px 8px 9px 12px;border-top:1px solid var(--line);font-size:14px}
+.berkas li:first-child{border-top:0}
+.berkas .dot{width:10px;height:10px;border-radius:50%;background:var(--c);flex:none}
+.berkas .nm{flex:1;min-width:0}
+.berkas .nm b{display:block;font-weight:650;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.berkas .nm small{color:var(--muted)}
+.berkas button{border:0;background:transparent;border-radius:8px;width:30px;height:30px;display:grid;place-items:center;color:var(--muted)}
+.berkas button:hover{background:var(--pri-bg);color:var(--pri-ink)}
+.berkas button svg{width:16px;height:16px}
+.kotak{border-radius:12px;padding:10px 12px;font-size:13.5px;margin:0 0 14px;background:var(--soft)}
+.kotak.info{background:var(--info-bg)}
+.kotak.warn{background:var(--warn-bg);color:#5c3a00}
+.kotak.ok{background:var(--ok-bg);color:#0b4f2f}
+.kotak b{font-weight:700}
+.grup{display:flex;flex-wrap:wrap;gap:5px;margin-top:8px}
+.grup span{background:var(--soft);border-radius:8px;padding:3px 8px;font-size:12.5px;font-weight:600}
+.ttd-list{display:grid;grid-template-columns:repeat(2,1fr);gap:8px;margin:10px 0 0}
+.ttd-list .t{position:relative;border:1px solid var(--line);border-radius:10px;height:70px;display:grid;place-items:center;padding:6px;background:#fff}
+.ttd-list img{max-width:100%;max-height:100%}
+.ttd-list .t button{position:absolute;top:3px;right:3px;width:24px;height:24px;border:0;border-radius:7px;background:rgba(255,255,255,.9);display:grid;place-items:center;color:var(--muted)}
+.ttd-list .t button:hover{color:var(--pri-ink);background:var(--pri-bg)}
+.item-list{list-style:none;margin:8px 0 0;padding:0}
+.item-list li{display:flex;align-items:center;gap:8px;padding:7px 0;border-top:1px solid var(--line);font-size:14px}
+.item-list li span{flex:1;min-width:0;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.langkah{counter-reset:l;list-style:none;padding:0;margin:0 0 14px}
+.langkah li{counter-increment:l;position:relative;padding-left:32px;margin-bottom:12px;font-size:14px}
+.langkah li::before{content:counter(l);position:absolute;left:0;top:0;width:22px;height:22px;border-radius:50%;background:var(--ink);color:#fff;font-size:12.5px;font-weight:700;display:grid;place-items:center}
+.panel-kaki{border-top:1px solid var(--line);padding:13px 18px 16px;background:#fff;border-radius:0 0 18px 18px}
+.panel-kaki label{display:block;font-size:13px;font-weight:650;color:var(--muted);margin-bottom:5px}
+.panel-kaki .baris{margin-bottom:10px}
+.panel-kaki .ext{color:var(--muted);font-weight:600;font-size:14px}
+.aksibar{display:none}
+
+@media (max-width:960px){
+  .ruang{grid-template-columns:minmax(0,1fr);gap:14px}
+  .panel{position:static;max-height:none;order:-1;box-shadow:none}
+  body[data-alat="atur"] .panel{order:0}
+  .panel-kaki .btn.besar{display:none}
+  .panel-kaki{border-radius:0 0 18px 18px}
+  .aksibar{display:flex;gap:10px;align-items:center;position:fixed;left:0;right:0;bottom:0;z-index:30;background:rgba(255,255,255,.96);backdrop-filter:blur(8px);border-top:1px solid var(--line);padding:10px 14px calc(10px + env(safe-area-inset-bottom))}
+  .aksibar .btn{flex:1;padding:13px;font-size:16px;border-radius:13px}
+  body.kerja{padding-bottom:80px}
+  .pilihbar{top:58px}
+}
+@media (max-width:520px){
+  .wrap{padding:0 14px}
+  .grid{grid-template-columns:repeat(auto-fill,minmax(130px,1fr));gap:10px}
+  .tambah-kartu{min-height:160px}
+  .hero{padding-top:30px}
+  .drop{padding:26px 16px}
+}
+
+/* dialog */
+dialog{border:0;border-radius:20px;padding:0;max-width:min(560px,calc(100vw - 24px));width:100%;box-shadow:0 30px 80px -20px rgba(0,0,0,.45);color:var(--ink)}
+dialog::backdrop{background:rgba(15,17,22,.55)}
+.dk{display:flex;align-items:center;gap:10px;padding:16px 18px;border-bottom:1px solid var(--line)}
+.dk h2{margin:0;font-size:18px;flex:1;letter-spacing:-.01em}
+.di{padding:18px}
+.dkaki{display:flex;gap:8px;justify-content:flex-end;flex-wrap:wrap;padding:14px 18px;border-top:1px solid var(--line)}
+.bar{height:8px;border-radius:99px;background:var(--soft);overflow:hidden;margin:12px 0 6px}
+.bar i{display:block;height:100%;width:0;background:var(--pri);border-radius:99px;transition:width .2s}
+.proses-teks{font-weight:650}
+.proses-sub{color:var(--muted);font-size:13.5px}
+.hasil1{display:flex;gap:14px;align-items:center;border:1px solid var(--line);border-radius:14px;padding:14px;margin-bottom:12px}
+.hasil1 .fi{width:46px;height:54px;border-radius:9px;background:var(--pri-bg);color:var(--pri);display:grid;place-items:center;font-weight:800;font-size:12px;flex:none}
+.hasil1 .fi.zip{background:#eef0ff;color:#3a46c4}
+.hasil1 .fi.img{background:var(--ok-bg);color:var(--ok)}
+.hasil1 .fi.txt{background:var(--soft);color:#454b56}
+.hasil1 b{display:block;word-break:break-all;line-height:1.3}
+.hasil1 small{color:var(--muted)}
+.hemat{display:inline-block;background:var(--ok-bg);color:var(--ok);font-weight:750;border-radius:99px;padding:1px 8px;font-size:12.5px;margin-left:4px}
+.daftar-hasil{list-style:none;padding:0;margin:0 0 12px;max-height:240px;overflow:auto;border:1px solid var(--line);border-radius:12px}
+.daftar-hasil li{display:flex;align-items:center;gap:10px;padding:8px 12px;border-top:1px solid var(--line);font-size:14px}
+.daftar-hasil li:first-child{border-top:0}
+.daftar-hasil li span{flex:1;min-width:0;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.daftar-hasil li small{color:var(--muted);white-space:nowrap}
+.pratinjau{display:grid;grid-template-columns:repeat(auto-fill,minmax(90px,1fr));gap:8px;margin-bottom:12px;max-height:260px;overflow:auto}
+.pratinjau a{display:block;border:1px solid var(--line);border-radius:8px;overflow:hidden;background:var(--soft2)}
+.pratinjau img{display:block;width:100%;height:110px;object-fit:contain}
+.catatan{list-style:none;margin:0;padding:0;display:grid;gap:6px}
+.catatan li{border-radius:10px;padding:9px 12px;font-size:13.5px;background:var(--soft)}
+.catatan li.ok{background:var(--ok-bg);color:#0b4f2f}
+.catatan li.warn{background:var(--warn-bg);color:#5c3a00}
+.teks-hasil{width:100%;height:300px;font:13px/1.5 ui-monospace,SFMono-Regular,Menlo,Consolas,monospace;border:1px solid var(--line);border-radius:12px;padding:12px;resize:vertical}
+
+/* lihat & isi halaman */
+#dlgLihat{max-width:min(1100px,calc(100vw - 24px));height:calc(100vh - 24px);height:calc(100dvh - 24px);display:none;flex-direction:column}
+#dlgLihat[open]{display:flex}
+.lk{display:flex;align-items:center;gap:6px;padding:10px 12px;border-bottom:1px solid var(--line);flex-wrap:wrap}
+.lk .judul{font-weight:700;margin:0 6px;min-width:0}
+.lk .judul small{display:block;font-weight:500;color:var(--muted);font-size:12.5px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;max-width:260px}
+.lk .sp{flex:1}
+.ltool{display:flex;align-items:center;gap:6px;padding:8px 12px;border-bottom:1px solid var(--line);flex-wrap:wrap;background:var(--soft2)}
+.ltool .sep{width:1px;height:24px;background:var(--line);margin:0 4px}
+.ledit{display:flex;align-items:center;gap:6px;flex-wrap:wrap}
+.ledit .inp{width:220px;padding:6px 9px;font-size:14px}
+.lpanggung{flex:1;min-height:0;overflow:auto;display:flex;background:#e7e9ee;padding:12px;position:relative}
+.lhal{position:relative;background:#fff;box-shadow:0 6px 24px -8px rgba(0,0,0,.35);margin:auto;flex:none}
+.lhal canvas{display:block;width:100%;height:100%}
+.lhal .ov{position:absolute;inset:0;width:100%;height:100%;pointer-events:none}
+.litem{position:absolute;inset:0}
+.item{position:absolute;cursor:move;touch-action:none;user-select:none;-webkit-user-select:none}
+.item img{display:block;width:100%;height:100%;pointer-events:none}
+.item .tx{display:block;white-space:pre;line-height:1;font-family:Helvetica,Arial,"Liberation Sans",sans-serif}
+.item svg{display:block;width:100%;height:100%;pointer-events:none}
+.item.aktif{outline:1.5px dashed var(--pri);outline-offset:3px}
+.item .gagang{position:absolute;right:-9px;bottom:-9px;width:16px;height:16px;border-radius:50%;background:#fff;border:2px solid var(--pri);cursor:nwse-resize;display:none;touch-action:none}
+.item .del{position:absolute;right:-12px;top:-12px;width:22px;height:22px;border-radius:50%;border:0;background:var(--pri);color:#fff;display:none;place-items:center;padding:0}
+.item .del svg{width:12px;height:12px}
+.item.aktif .gagang{display:block}
+.item.aktif .del{display:grid}
+.lkaki{padding:8px 14px;font-size:13px;color:var(--muted);border-top:1px solid var(--line);text-align:center}
+.menu-ttd{position:absolute;z-index:5;background:#fff;border:1px solid var(--line);border-radius:12px;box-shadow:var(--sh);padding:8px;width:240px}
+.menu-ttd button.t{display:block;width:100%;height:56px;border:1px solid var(--line);border-radius:9px;background:#fff;margin-bottom:6px;padding:4px}
+.menu-ttd button.t:hover{border-color:var(--pri)}
+.menu-ttd img{max-height:100%;max-width:100%}
+@media (max-width:640px){
+  #dlgLihat{max-width:100vw;width:100vw;height:100vh;height:100dvh;border-radius:0;margin:0;max-height:none}
+  .ledit .inp{width:150px}
+  .lk .judul small{max-width:150px}
+  .lpanggung{padding:10px 8px}
+  .ltool{padding:7px 8px;gap:5px}
+  .ltool .btn{padding:7px 9px;font-size:13.5px;gap:6px}
+}
+@media (max-width:480px){
+  #lPutarKiri,#lPutarKanan{display:none}
+  .lk{padding:8px 10px;gap:5px}
+  .lk .judul{margin:0 2px;font-size:15px}
+  .lk .judul small{display:none}
+  .lkaki{font-size:12.5px;padding:6px 10px}
+}
+
+/* tanda tangan */
+.pad-wrap{position:relative;border:1.5px solid var(--line);border-radius:14px;background:#fff;overflow:hidden}
+.pad-wrap canvas{display:block;width:100%;height:220px;touch-action:none;cursor:crosshair}
+.pad-wrap .garis{position:absolute;left:24px;right:24px;bottom:52px;border-bottom:1.5px dashed #c9ced6;pointer-events:none}
+.pad-wrap .x{position:absolute;left:24px;bottom:56px;color:#b6bcc6;font-weight:700;pointer-events:none}
+.papan{background-color:#fff;background-image:linear-gradient(45deg,#eef0f3 25%,transparent 25%),linear-gradient(-45deg,#eef0f3 25%,transparent 25%),linear-gradient(45deg,transparent 75%,#eef0f3 75%),linear-gradient(-45deg,transparent 75%,#eef0f3 75%);background-size:16px 16px;background-position:0 0,0 8px,8px -8px,-8px 0}
+.unggah-pratinjau{border:1.5px solid var(--line);border-radius:14px;min-height:160px;display:grid;place-items:center;padding:10px}
+.unggah-pratinjau canvas{max-width:100%;max-height:220px}
+
+.dropmask{position:fixed;inset:0;z-index:200;background:rgba(224,50,43,.12);border:4px dashed var(--pri);display:none;place-items:center;pointer-events:none}
+.dropmask.on{display:grid}
+.dropmask div{background:#fff;border-radius:16px;padding:18px 26px;font-weight:750;font-size:19px;box-shadow:var(--sh)}
+.toast{position:fixed;left:50%;bottom:24px;transform:translate(-50%,20px);background:var(--ink);color:#fff;padding:11px 14px 11px 16px;border-radius:13px;font-weight:600;opacity:0;transition:.2s;pointer-events:none;z-index:300;display:flex;gap:12px;align-items:center;max-width:calc(100vw - 28px)}
+.toast.on{opacity:1;transform:translate(-50%,0);pointer-events:auto}
+.toast button{border:0;background:rgba(255,255,255,.14);color:#fff;border-radius:8px;padding:5px 10px;font-weight:700}
+body.kerja .toast{bottom:96px}
+@media (min-width:961px){body.kerja .toast{bottom:24px}}
+.sr{position:absolute;width:1px;height:1px;overflow:hidden;clip:rect(0 0 0 0);white-space:nowrap}
+</style>
+</head>
+<body>
+<header class="top">
+  <div class="wrap">
+    <a class="brand" href="./" id="beranda">
+      <svg viewBox="0 0 64 64" aria-hidden="true"><rect width="64" height="64" rx="16" fill="#e0322b"/><path d="M21 13h15l9 9v29H21z" fill="#fff"/><path d="M36 13v9h9" fill="#ffd2cc"/><path d="M27 33h12M27 40h12M27 26h5" stroke="#e0322b" stroke-width="3.5" stroke-linecap="round"/></svg>
+      Alat PDF
+    </a>
+    <span class="pill"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="4" y="11" width="16" height="10" rx="2"/><path d="M8 11V7a4 4 0 0 1 8 0v4"/></svg>Tanpa upload</span>
+    <div class="kanan">
+      <button class="btn" id="tambah" type="button" hidden><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" aria-hidden="true"><path d="M12 5v14M5 12h14"/></svg><span>Tambah file</span></button>
+      <button class="btn polos" id="ulang" type="button" hidden><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M3 12a9 9 0 1 0 3-6.7L3 8"/><path d="M3 3v5h5"/></svg><span>Mulai ulang</span></button>
+    </div>
+  </div>
+</header>
+<input type="file" id="pilihFile" multiple accept="application/pdf,.pdf,image/*,.docx,.docm,.xlsx,.xlsm,.csv,.pptx,.pptm" hidden>
+
+<!-- ============ HALAMAN AWAL ============ -->
+<main id="awal">
+  <div class="wrap">
+    <section class="hero">
+      <h1>Urusan PDF beres, <em>langsung di browser</em></h1>
+      <p>Ubah JPG, PNG, Word, Excel, atau PowerPoint jadi PDF, PDF jadi gambar, gabung, pisah, kompres, sampai tanda tangan. File kamu diproses di perangkat sendiri dan tidak pernah di-upload.</p>
+    </section>
+    <label class="drop" id="drop" for="pilihFile">
+      <span class="lg"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 16V4m-5 5 5-5 5 5"/><path d="M4 15v3a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2v-3"/></svg></span>
+      <b>Tarik PDF, foto, atau dokumen Office ke sini</b>
+      <span class="btn pri">Pilih file</span>
+      <small>PDF, JPG, PNG, Word, Excel, PowerPoint · bisa banyak sekaligus · Ctrl+V untuk tempel gambar</small>
+    </label>
+
+    <section class="sek">
+      <h2>Konversi</h2>
+      <div class="tiles">
+        <button class="tile" type="button" data-mulai="foto" data-terima="gambar" style="--c:#0f7b48;--c-bg:#e4f5eb"><span class="ic"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="3" y="4" width="18" height="16" rx="2"/><circle cx="9" cy="10" r="2"/><path d="m21 16-5-5-9 9"/></svg></span><span><b>JPG ke PDF</b><span>Gabungkan foto, scan KTP, atau dokumen jadi satu PDF ukuran A4 atau F4.</span></span></button>
+        <button class="tile" type="button" data-mulai="foto" data-terima="gambar" style="--c:#0e7490;--c-bg:#e0f4f8"><span class="ic"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="3" y="3" width="18" height="18" rx="2"/><path d="M3 9h18M9 21V9"/></svg></span><span><b>PNG ke PDF</b><span>Screenshot dan gambar PNG jadi PDF, latar transparan tetap rapi.</span></span></button>
+        <button class="tile" type="button" data-mulai="atur" data-terima="word" style="--c:#1d4ed8;--c-bg:#e3ebfd"><span class="ic"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M14 3H6a2 2 0 0 0-2 2v14a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V9z"/><path d="M14 3v6h6"/><path d="m8 12 1.5 6 2.5-5 2.5 5L16 12"/></svg></span><span><b>Word ke PDF</b><span>Surat, CV, atau laporan .docx jadi PDF yang siap dikirim dan dicetak.</span></span></button>
+        <button class="tile" type="button" data-mulai="atur" data-terima="excel" style="--c:#15803d;--c-bg:#e3f6e9"><span class="ic"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="3" y="3" width="18" height="18" rx="2"/><path d="M3 9h18M3 15h18M9 3v18"/></svg></span><span><b>Excel ke PDF</b><span>Tabel .xlsx atau .csv jadi PDF, kolom otomatis dimuatkan ke kertas.</span></span></button>
+        <button class="tile" type="button" data-mulai="atur" data-terima="ppt" style="--c:#c2410c;--c-bg:#ffeadd"><span class="ic"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="2" y="4" width="20" height="13" rx="2"/><path d="M12 17v4M8 21h8"/><path d="M8 13V8h3a2 2 0 0 1 0 4H8"/></svg></span><span><b>PowerPoint ke PDF</b><span>Slide .pptx jadi PDF, satu slide satu halaman. Cocok untuk dibagikan.</span></span></button>
+        <button class="tile" type="button" data-mulai="gambar" data-format="jpg" data-terima="pdf" style="--c:#b45309;--c-bg:#fff1dc"><span class="ic"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M14 3H6a2 2 0 0 0-2 2v14a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V9z"/><path d="M14 3v6h6"/><path d="m8 17 3-3 2 2 3-3"/></svg></span><span><b>PDF ke JPG</b><span>Setiap halaman jadi gambar JPG, cocok untuk dikirim lewat WhatsApp.</span></span></button>
+        <button class="tile" type="button" data-mulai="gambar" data-format="png" data-terima="pdf" style="--c:#7c3aed;--c-bg:#f1eafe"><span class="ic"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M14 3H6a2 2 0 0 0-2 2v14a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V9z"/><path d="M14 3v6h6"/><circle cx="10" cy="14" r="2"/></svg></span><span><b>PDF ke PNG</b><span>Gambar tajam tanpa kompresi, bagus untuk slide dan desain.</span></span></button>
+        <button class="tile" type="button" data-mulai="teks" data-terima="pdf" style="--c:#334155;--c-bg:#eceff3"><span class="ic"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M4 6h16M4 12h16M4 18h10"/></svg></span><span><b>PDF ke teks</b><span>Ambil semua tulisan di PDF untuk disalin ke Word atau chat.</span></span></button>
+      </div>
+    </section>
+    <section class="sek">
+      <h2>Atur PDF</h2>
+      <div class="tiles">
+        <button class="tile" type="button" data-mulai="atur" style="--c:#1d4ed8;--c-bg:#e8efff"><span class="ic"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="3" y="3" width="8" height="10" rx="1.5"/><rect x="13" y="11" width="8" height="10" rx="1.5"/><path d="M7 13v4a2 2 0 0 0 2 2h4M17 11V7a2 2 0 0 0-2-2h-4"/></svg></span><span><b>Gabung PDF</b><span>Satukan beberapa PDF dan foto, atur urutannya dengan digeser.</span></span></button>
+        <button class="tile" type="button" data-mulai="pisah" data-terima="pdf"><span class="ic"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="6" cy="6" r="3"/><circle cx="6" cy="18" r="3"/><path d="M20 4 8.1 15.9M14.5 14.5 20 20M8.1 8.1 12 12"/></svg></span><span><b>Pisah PDF</b><span>Ambil halaman tertentu, atau pecah jadi beberapa file.</span></span></button>
+        <button class="tile" type="button" data-mulai="kompres" data-terima="pdf" style="--c:#0f7b48;--c-bg:#e4f5eb"><span class="ic"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M4 14h6v6M20 10h-6V4M14 10l7-7M3 21l7-7"/></svg></span><span><b>Kompres PDF</b><span>Kecilkan sampai di bawah 1 MB, 500 KB, atau ukuran yang diminta formulir.</span></span></button>
+        <button class="tile" type="button" data-mulai="atur" data-terima="pdf" style="--c:#b45309;--c-bg:#fff1dc"><span class="ic"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M21 12a9 9 0 1 1-3-6.7L21 8"/><path d="M21 3v5h-5"/></svg></span><span><b>Atur halaman</b><span>Urutkan, putar, dan hapus halaman yang tidak perlu.</span></span></button>
+      </div>
+    </section>
+    <section class="sek">
+      <h2>Tambahkan ke PDF</h2>
+      <div class="tiles">
+        <button class="tile" type="button" data-mulai="ttd" data-terima="pdf" style="--c:#1d4ed8;--c-bg:#e8efff"><span class="ic"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M3 17c3-1 4-9 7-9 2 0 0 7 2 7s2-3 4-3 2 2 5 2"/><path d="M3 21h18"/></svg></span><span><b>Tanda tangan & isi teks</b><span>Tempel tanda tangan, nama, tanggal, dan centang di formulir.</span></span></button>
+        <button class="tile" type="button" data-mulai="air" data-terima="pdf" style="--c:#7c3aed;--c-bg:#f1eafe"><span class="ic"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 3s6 6.5 6 11a6 6 0 0 1-12 0c0-4.5 6-11 6-11z"/></svg></span><span><b>Tanda air</b><span>Tulis "Hanya untuk keperluan ..." di fotokopi KTP agar tidak disalahgunakan.</span></span></button>
+        <button class="tile" type="button" data-mulai="nomor" data-terima="pdf" style="--c:#334155;--c-bg:#eceff3"><span class="ic"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M4 9h16M4 15h16M10 3 8 21M16 3l-2 18"/></svg></span><span><b>Nomor halaman</b><span>Beri nomor di atas atau bawah halaman, bisa lewati sampul.</span></span></button>
+      </div>
+    </section>
+
+    <section class="janji">
+      <div><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 3 4 6v6c0 5 3.5 8 8 9 4.5-1 8-4 8-9V6z"/><path d="m9 12 2 2 4-4"/></svg><span><b>File tidak keluar dari perangkatmu</b><span>Semua proses berjalan di browser. Aman untuk KTP, ijazah, dan dokumen pribadi.</span></span></div>
+      <div><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="12" cy="12" r="9"/><path d="M12 7v5l3 2"/></svg><span><b>Tanpa daftar, tanpa batas</b><span>Tidak perlu akun, tidak ada batas jumlah file atau tanda air dari kami.</span></span></div>
+      <div><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="6" y="2" width="12" height="20" rx="2.5"/><path d="M11 18h2"/></svg><span><b>Jalan di HP dan laptop</b><span>Geser untuk mengurutkan halaman, tekan lama di HP.</span></span></div>
+    </section>
+
+    <section class="faq">
+      <h2>Pertanyaan yang sering muncul</h2>
+      <details><summary>Apakah file saya di-upload ke server?</summary><p>Tidak. Halaman ini memuat alatnya sekali, lalu semua pengolahan PDF dan foto terjadi di browsermu. Kamu bisa mencobanya dengan mematikan internet setelah halaman terbuka.</p></details>
+      <details><summary>Formulir minta PDF maksimal 500 KB. Bagaimana caranya?</summary><p>Buka tab Kompres, pilih target 500 KB. Alat ini mengecilkan foto di dalam PDF dulu supaya teks tetap tajam. Kalau masih kebesaran, halaman diubah jadi gambar dengan resolusi yang pas. Hasilnya dibuat di bawah 500.000 byte, jadi aman untuk sistem yang menghitung 1 KB = 1000 maupun 1024 byte.</p></details>
+      <details><summary>Ukuran F4 itu yang mana?</summary><p>F4 (sering disebut folio) berukuran 215 × 330 mm, lebih panjang dari A4 (210 × 297 mm). Banyak instansi di Indonesia masih memakai F4.</p></details>
+      <details><summary>Foto KTP saya miring atau gelap. Bisa dirapikan?</summary><p>Putar halaman dengan tombol putar. Untuk foto dokumen yang gelap atau berbayang, pilih warna "Scan dokumen" di tab JPG ke PDF supaya kertas jadi putih dan tulisan lebih tegas. Untuk KTP berwarna, tetap pakai "Asli".</p></details>
+      <details><summary>Kenapa PDF yang dikunci password tidak bisa dibuka?</summary><p>PDF yang terenkripsi tidak bisa diubah tanpa membuka kuncinya. Buka kuncinya dulu di aplikasi asal atau minta versi tanpa kunci ke pengirimnya, lalu coba lagi.</p></details>
+      <details><summary>Seberapa mirip hasil Word, Excel, dan PowerPoint ke PDF?</summary><p>Dokumen digambar ulang di browsermu, jadi hasilnya sangat mirip aslinya untuk surat, laporan, tabel, dan slide biasa. Teks di PDF hasil tetap bisa dicari dan disalin. Hal yang belum didukung: grafik (chart) Excel, efek animasi, dan huruf khusus yang tidak ada di perangkatmu (diganti huruf yang mirip). Format lama .doc, .xls, dan .ppt perlu disimpan ulang sebagai .docx, .xlsx, atau .pptx dulu.</p></details>
+      <details><summary>Bisa ubah PDF ke Word?</summary><p>Belum. Untuk mengambil isi PDF ke Word, pakai PDF ke teks lalu tempel di Word atau Google Docs.</p></details>
+    </section>
+  </div>
+  <footer class="kaki">
+    <p>Dibangun dengan pdf-lib, PDF.js (Mozilla), docx-preview, ExcelJS, dan pptx-renderer. Gratis dan tanpa iklan.</p>
+  </footer>
+</main>
+
+<!-- ============ RUANG KERJA ============ -->
+<div id="kerja" hidden>
+  <nav class="tabs" aria-label="Pilih alat">
+    <div class="wrap" role="tablist" id="tabs">
+      <button class="tab" role="tab" data-alat="atur"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="3" y="3" width="7" height="9" rx="1.5"/><rect x="14" y="3" width="7" height="9" rx="1.5"/><rect x="3" y="15" width="7" height="6" rx="1.5"/><rect x="14" y="15" width="7" height="6" rx="1.5"/></svg>Gabung & atur</button>
+      <button class="tab" role="tab" data-alat="foto"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="3" y="4" width="18" height="16" rx="2"/><circle cx="9" cy="10" r="2"/><path d="m21 16-5-5-9 9"/></svg>JPG/PNG ke PDF</button>
+      <button class="tab" role="tab" data-alat="kompres"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M4 14h6v6M20 10h-6V4M14 10l7-7M3 21l7-7"/></svg>Kompres</button>
+      <button class="tab" role="tab" data-alat="pisah"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="6" cy="6" r="3"/><circle cx="6" cy="18" r="3"/><path d="M20 4 8.1 15.9M14.5 14.5 20 20M8.1 8.1 12 12"/></svg>Pisah</button>
+      <button class="tab" role="tab" data-alat="gambar"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M14 3H6a2 2 0 0 0-2 2v14a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V9z"/><path d="M14 3v6h6"/><path d="m8 17 3-3 2 2 3-3"/></svg>Ke JPG/PNG</button>
+      <button class="tab" role="tab" data-alat="ttd"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M3 17c3-1 4-9 7-9 2 0 0 7 2 7s2-3 4-3 2 2 5 2"/><path d="M3 21h18"/></svg>Tanda tangan</button>
+      <button class="tab" role="tab" data-alat="air"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 3s6 6.5 6 11a6 6 0 0 1-12 0c0-4.5 6-11 6-11z"/></svg>Tanda air</button>
+      <button class="tab" role="tab" data-alat="nomor"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M4 9h16M4 15h16M10 3 8 21M16 3l-2 18"/></svg>Nomor halaman</button>
+      <button class="tab" role="tab" data-alat="teks"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M4 6h16M4 12h16M4 18h10"/></svg>Ke teks</button>
+    </div>
+  </nav>
+
+  <div class="wrap ruang">
+    <section aria-label="Halaman">
+      <div class="pilihbar" id="pilihbar" hidden>
+        <b id="pilihInfo">0 dipilih</b>
+        <button class="btn kecil" type="button" data-aksi="putar-kiri-pilih"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M3 12a9 9 0 1 0 3-6.7L3 8"/><path d="M3 3v5h5"/></svg>Putar</button>
+        <button class="btn kecil" type="button" data-aksi="putar-kanan-pilih"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M21 12a9 9 0 1 1-3-6.7L21 8"/><path d="M21 3v5h-5"/></svg>Putar</button>
+        <button class="btn kecil" type="button" data-aksi="ekstrak-pilih">Jadikan PDF</button>
+        <button class="btn kecil" type="button" data-aksi="hapus-pilih"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M4 7h16M10 11v6M14 11v6M5 7l1 13h12l1-13M9 7V4h6v3"/></svg>Hapus</button>
+        <button class="btn kecil" type="button" data-aksi="batal-pilih">Batal</button>
+      </div>
+      <div class="ringkas">
+        <div class="info" id="info"></div>
+        <button class="btn kecil polos" type="button" id="urungkan" disabled title="Urungkan (Ctrl+Z)"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M9 14 4 9l5-5"/><path d="M4 9h11a5 5 0 0 1 0 10h-3"/></svg>Urungkan</button>
+        <button class="btn kecil" type="button" id="pilihSemua">Pilih semua</button>
+      </div>
+      <div class="grid" id="grid"></div>
+    </section>
+
+    <aside class="panel" id="panel" aria-label="Pengaturan">
+      <div class="panel-isi">
+
+        <!-- gabung & atur -->
+        <div data-panel="atur">
+          <h3>Gabung & atur halaman</h3>
+          <p class="sub">Geser halaman untuk mengubah urutan, atau tekan lama lalu geser di HP. Klik halaman untuk melihatnya lebih besar.</p>
+          <ul class="berkas" id="daftarBerkas"></ul>
+          <div class="f">
+            <div class="lbl">Urutkan</div>
+            <div class="chips">
+              <button class="chip" type="button" data-aksi="urut-nama">Nama file A–Z</button>
+              <button class="chip" type="button" data-aksi="urut-balik">Balik urutan</button>
+              <button class="chip" type="button" data-aksi="urut-asli">Urutan awal</button>
+            </div>
+          </div>
+          <div class="f">
+            <div class="lbl">Semua halaman</div>
+            <div class="chips">
+              <button class="chip" type="button" data-aksi="putar-semua-kiri">Putar kiri</button>
+              <button class="chip" type="button" data-aksi="putar-semua-kanan">Putar kanan</button>
+            </div>
+          </div>
+          <div class="kotak info" id="aturFoto" hidden></div>
+        </div>
+
+        <!-- foto ke pdf -->
+        <div data-panel="foto">
+          <h3>JPG/PNG ke PDF</h3>
+          <p class="sub">Atur kertas dan kualitas untuk halaman foto. Halaman PDF tidak terpengaruh.</p>
+          <div class="f"><div class="lbl">Ukuran kertas</div>
+            <div class="seg" data-set="foto.kertas"><button type="button" data-v="a4">A4</button><button type="button" data-v="f4">F4</button><button type="button" data-v="letter">Letter</button><button type="button" data-v="legal">Legal</button><button type="button" data-v="foto">Ikuti foto</button></div>
+          </div>
+          <div class="f" id="fArah"><div class="lbl">Orientasi</div>
+            <div class="seg" data-set="foto.arah"><button type="button" data-v="auto">Otomatis</button><button type="button" data-v="tegak">Tegak</button><button type="button" data-v="mendatar">Mendatar</button></div>
+          </div>
+          <div class="f"><div class="lbl">Margin</div>
+            <div class="seg" data-set="foto.margin"><button type="button" data-v="tanpa">Tanpa</button><button type="button" data-v="tipis">Tipis</button><button type="button" data-v="lebar">Lebar</button></div>
+          </div>
+          <div class="f"><div class="lbl">Kualitas</div>
+            <div class="seg" data-set="foto.kualitas"><button type="button" data-v="asli">Asli</button><button type="button" data-v="seimbang">Seimbang</button><button type="button" data-v="hemat">Hemat</button></div>
+            <p class="hint" id="hintKualitas"></p>
+          </div>
+          <div class="f"><div class="lbl">Warna</div>
+            <div class="seg" data-set="foto.warna"><button type="button" data-v="asli">Asli</button><button type="button" data-v="abu">Hitam putih</button><button type="button" data-v="dokumen">Scan dokumen</button></div>
+            <p class="hint" id="hintWarna"></p>
+          </div>
+        </div>
+
+        <!-- kompres -->
+        <div data-panel="kompres">
+          <h3>Kompres PDF</h3>
+          <p class="sub" id="kompresUkuran"></p>
+          <div class="f"><div class="seg" data-set="kompres.mode"><button type="button" data-v="target">Sampai ukuran tertentu</button><button type="button" data-v="tingkat">Pilih tingkat</button></div></div>
+          <div id="kTarget">
+            <div class="f"><div class="lbl">Kecilkan sampai di bawah</div>
+              <div class="chips" id="chipTarget">
+                <button class="chip" type="button" data-target="100">100 KB</button><button class="chip" type="button" data-target="200">200 KB</button><button class="chip" type="button" data-target="300">300 KB</button><button class="chip" type="button" data-target="500">500 KB</button><button class="chip" type="button" data-target="1000">1 MB</button><button class="chip" type="button" data-target="2000">2 MB</button><button class="chip" type="button" data-target="5000">5 MB</button>
+              </div>
+              <div class="baris" style="margin-top:8px"><input class="inp num" id="targetLain" inputmode="decimal" placeholder="Ukuran lain" aria-label="Ukuran target lain"><select class="inp" id="targetSatuan" style="flex:0 0 84px" aria-label="Satuan"><option value="1">KB</option><option value="1000">MB</option></select></div>
+            </div>
+            <label class="cek"><input type="checkbox" data-o="kompres.bolehGambar"><span>Boleh ubah halaman jadi gambar kalau perlu<small>Membuat file jauh lebih kecil, tapi teks tidak bisa diblok atau dicari lagi. Tanpa ini, hanya foto di dalam PDF yang dikecilkan.</small></span></label>
+          </div>
+          <div id="kTingkat">
+            <div class="opsi" data-set="kompres.tingkat">
+              <button type="button" data-v="ringan"><b>Ringan</b><span>Kualitas hampir sama, ukuran turun sedikit.</span></button>
+              <button type="button" data-v="sedang"><b>Sedang</b><span>Seimbang. Foto tetap jelas di layar.</span></button>
+              <button type="button" data-v="kuat"><b>Kuat</b><span>Foto lebih kasar, file jauh lebih kecil.</span></button>
+              <button type="button" data-v="ekstrem"><b>Ekstrem (jadi gambar)</b><span>Setiap halaman diubah jadi gambar. Paling kecil, teks tidak bisa disalin.</span></button>
+            </div>
+          </div>
+          <label class="cek"><input type="checkbox" data-o="kompres.abu"><span>Jadikan hitam putih<small>Cocok untuk dokumen dan scan. Ukuran ikut turun.</small></span></label>
+        </div>
+
+        <!-- pisah -->
+        <div data-panel="pisah">
+          <h3>Pisah PDF</h3>
+          <p class="sub">Nomor halaman mengikuti urutan di sebelah kiri.</p>
+          <div class="opsi f" data-set="pisah.mode">
+            <button type="button" data-v="tiap"><b>Tiap halaman jadi file</b><span>Setiap halaman jadi PDF sendiri, dikemas dalam ZIP.</span></button>
+            <button type="button" data-v="pilih"><b>Ambil halaman tertentu</b><span>Gabungkan halaman yang dipilih jadi satu PDF.</span></button>
+            <button type="button" data-v="rentang"><b>Pisah per rentang</b><span>Contoh 1-3, 4-6 menghasilkan dua file.</span></button>
+            <button type="button" data-v="n"><b>Tiap beberapa halaman</b><span>Pecah rata, misalnya tiap 2 halaman.</span></button>
+          </div>
+          <div class="f" id="fRentang">
+            <div class="lbl"><label for="rentang">Halaman</label><small>contoh: 1-3, 5, 8-</small></div>
+            <input class="inp" id="rentang" data-o="pisah.rentang" placeholder="1-3, 5, 8-10" autocomplete="off">
+            <button class="btn kecil" type="button" id="pakaiPilihan" style="margin-top:8px">Pakai halaman yang dicentang</button>
+          </div>
+          <div class="f" id="fN">
+            <div class="lbl"><label for="pisahN">Tiap berapa halaman</label></div>
+            <input class="inp num" id="pisahN" type="number" min="1" data-o="pisah.n">
+          </div>
+          <div class="kotak" id="pisahHasil"></div>
+        </div>
+
+        <!-- ke gambar -->
+        <div data-panel="gambar">
+          <h3>PDF ke JPG/PNG</h3>
+          <p class="sub">Setiap halaman jadi satu gambar. Lebih dari satu gambar akan dikemas dalam ZIP.</p>
+          <div class="f"><div class="lbl">Format</div>
+            <div class="seg" data-set="gambar.format"><button type="button" data-v="jpg">JPG</button><button type="button" data-v="png">PNG</button></div>
+            <p class="hint" id="hintFormat"></p>
+          </div>
+          <div class="f"><div class="lbl">Resolusi</div>
+            <div class="seg" data-set="gambar.dpi"><button type="button" data-v="96">Layar 96 dpi</button><button type="button" data-v="150">Bagus 150 dpi</button><button type="button" data-v="300">Cetak 300 dpi</button></div>
+          </div>
+          <div class="f"><div class="lbl">Halaman</div>
+            <div class="seg" data-set="gambar.halaman"><button type="button" data-v="semua">Semua</button><button type="button" data-v="pilih" id="gambarPilih">Yang dicentang</button></div>
+          </div>
+          <div class="kotak" id="gambarInfo"></div>
+        </div>
+
+        <!-- tanda tangan -->
+        <div data-panel="ttd">
+          <h3>Tanda tangan & isi teks</h3>
+          <ol class="langkah">
+            <li><b>Siapkan tanda tangan.</b> Gambar langsung di layar atau pakai foto tanda tangan di kertas.
+              <div class="ttd-list" id="ttdList"></div>
+              <button class="btn kecil" type="button" id="buatTtd" style="margin-top:8px"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" aria-hidden="true"><path d="M12 5v14M5 12h14"/></svg>Buat tanda tangan</button>
+            </li>
+            <li><b>Klik halaman</b> yang mau diisi, lalu tempel tanda tangan, teks, tanggal, atau centang. Geser untuk memindahkan.</li>
+            <li><b>Simpan PDF.</b></li>
+          </ol>
+          <div id="itemWrap" hidden>
+            <div class="lbl" style="font-weight:650;font-size:14px">Sudah ditempel</div>
+            <ul class="item-list" id="itemList"></ul>
+          </div>
+        </div>
+
+        <!-- tanda air -->
+        <div data-panel="air">
+          <h3>Tanda air</h3>
+          <label class="saklar"><span>Tambahkan tanda air</span><input type="checkbox" data-o="air.aktif"></label>
+          <div id="airIsi">
+            <div class="f"><div class="lbl"><label for="airTeks">Tulisan</label></div>
+              <input class="inp" id="airTeks" data-o="air.teks" maxlength="120" autocomplete="off">
+              <div class="chips" style="margin-top:8px" id="airContoh">
+                <button class="chip" type="button" data-air="ktp">Untuk fotokopi KTP</button><button class="chip" type="button" data-air="SALINAN">SALINAN</button><button class="chip" type="button" data-air="RAHASIA">RAHASIA</button><button class="chip" type="button" data-air="CONTOH">CONTOH</button><button class="chip" type="button" data-air="DRAF">DRAF</button>
+              </div>
+              <p class="hint">Untuk KTP atau KK, tulis keperluan dan tanggalnya, misalnya "Hanya untuk pendaftaran BPJS 15/12/2026", supaya salinannya tidak bisa dipakai untuk hal lain.</p>
+            </div>
+            <div class="f"><div class="lbl">Pola</div><div class="seg" data-set="air.pola"><button type="button" data-v="tengah">Satu di tengah</button><button type="button" data-v="ulang">Berulang</button></div></div>
+            <div class="f"><div class="lbl">Arah</div><div class="seg" data-set="air.sudut"><button type="button" data-v="miring">Miring</button><button type="button" data-v="datar">Datar</button></div></div>
+            <div class="f"><div class="lbl">Warna</div><div class="seg" data-set="air.warna"><button type="button" data-v="abu">Abu-abu</button><button type="button" data-v="merah">Merah</button><button type="button" data-v="biru">Biru</button></div></div>
+            <div class="f"><div class="lbl">Ukuran huruf</div><div class="rentang"><input type="range" min="16" max="110" data-o="air.ukuran" aria-label="Ukuran huruf"><output id="oAirUkuran"></output></div></div>
+            <div class="f"><div class="lbl">Kepekatan</div><div class="rentang"><input type="range" min="6" max="70" data-o="air.opasitas" aria-label="Kepekatan"><output id="oAirOpasitas"></output></div></div>
+          </div>
+        </div>
+
+        <!-- nomor halaman -->
+        <div data-panel="nomor">
+          <h3>Nomor halaman</h3>
+          <label class="saklar"><span>Tambahkan nomor halaman</span><input type="checkbox" data-o="nomor.aktif"></label>
+          <div id="nomorIsi">
+            <div class="f"><div class="lbl">Posisi</div>
+              <div class="posisi" data-set="nomor.posisi">
+                <button type="button" data-v="al" aria-label="Atas kiri"></button><button type="button" data-v="ac" aria-label="Atas tengah"></button><button type="button" data-v="ar" aria-label="Atas kanan"></button>
+                <button type="button" data-v="bl" aria-label="Bawah kiri"></button><button type="button" data-v="bc" aria-label="Bawah tengah"></button><button type="button" data-v="br" aria-label="Bawah kanan"></button>
+              </div>
+            </div>
+            <div class="f"><div class="lbl"><label for="nomorFormat">Format</label></div>
+              <select class="inp" id="nomorFormat" data-o="nomor.format">
+                <option value="n">1</option><option value="nt">1 / 10</option><option value="hal">Halaman 1</option><option value="halt">Halaman 1 dari 10</option><option value="strip">– 1 –</option>
+              </select>
+            </div>
+            <div class="f"><div class="lbl"><label for="nomorMulai">Mulai dari angka</label></div><input class="inp num" id="nomorMulai" type="number" min="0" data-o="nomor.mulai"></div>
+            <label class="cek f"><input type="checkbox" data-o="nomor.lewati"><span>Lewati halaman pertama<small>Untuk sampul. Halaman kedua diberi nomor pertama.</small></span></label>
+            <div class="f"><div class="lbl">Ukuran huruf</div><div class="rentang"><input type="range" min="7" max="24" data-o="nomor.ukuran" aria-label="Ukuran huruf nomor"><output id="oNomorUkuran"></output></div></div>
+          </div>
+        </div>
+
+        <!-- teks -->
+        <div data-panel="teks">
+          <h3>PDF ke teks</h3>
+          <p class="sub">Ambil semua tulisan dari PDF, lalu salin ke Word, Google Docs, atau chat.</p>
+          <div class="kotak info">PDF hasil scan atau foto berisi gambar, bukan tulisan, jadi tidak ada teks yang bisa diambil. Halaman foto juga dilewati.</div>
+        </div>
+      </div>
+
+      <div class="panel-kaki">
+        <label for="namaFile">Nama file hasil</label>
+        <div class="baris"><input class="inp" id="namaFile" autocomplete="off" spellcheck="false"><span class="ext" id="namaExt">.pdf</span></div>
+        <button class="btn pri besar" type="button" id="jalan">Simpan PDF</button>
+      </div>
+    </aside>
+  </div>
+</div>
+<div class="aksibar" id="aksibar" hidden><button class="btn pri" type="button" id="jalanHp">Simpan PDF</button></div>
+
+<!-- hasil -->
+<dialog id="dlgHasil" aria-labelledby="hJudul">
+  <div class="dk"><h2 id="hJudul">Memproses</h2><button class="ikon" type="button" data-tutup aria-label="Tutup"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" aria-hidden="true"><path d="M6 6l12 12M18 6 6 18"/></svg></button></div>
+  <div class="di">
+    <div id="hProses">
+      <div class="proses-teks" id="pTeks">Menyiapkan…</div>
+      <div class="bar"><i id="pBar"></i></div>
+      <div class="proses-sub" id="pSub">Semua diproses di perangkatmu.</div>
+    </div>
+    <div id="hIsi" hidden></div>
+  </div>
+  <div class="dkaki" id="hKaki"></div>
+</dialog>
+
+<!-- lihat & isi halaman -->
+<dialog id="dlgLihat" aria-label="Lihat halaman">
+  <div class="lk">
+    <button class="ikon" type="button" id="lSebelum" aria-label="Halaman sebelumnya"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="m15 18-6-6 6-6"/></svg></button>
+    <button class="ikon" type="button" id="lSesudah" aria-label="Halaman berikutnya"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="m9 18 6-6-6-6"/></svg></button>
+    <div class="judul" id="lJudul"></div>
+    <span class="sp"></span>
+    <button class="ikon" type="button" id="lPutarKiri" aria-label="Putar kiri"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M3 12a9 9 0 1 0 3-6.7L3 8"/><path d="M3 3v5h5"/></svg></button>
+    <button class="ikon" type="button" id="lPutarKanan" aria-label="Putar kanan"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M21 12a9 9 0 1 1-3-6.7L21 8"/><path d="M21 3v5h-5"/></svg></button>
+    <button class="ikon" type="button" id="lHapus" aria-label="Hapus halaman"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M4 7h16M10 11v6M14 11v6M5 7l1 13h12l1-13M9 7V4h6v3"/></svg></button>
+    <button class="btn pri kecil" type="button" data-tutup>Selesai</button>
+  </div>
+  <div class="ltool">
+    <button class="btn kecil" type="button" id="tTtd"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M3 17c3-1 4-9 7-9 2 0 0 7 2 7s2-3 4-3 2 2 5 2"/></svg>Tanda tangan</button>
+    <button class="btn kecil" type="button" id="tTeks"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M5 6V4h14v2M12 4v16M9 20h6"/></svg>Teks</button>
+    <button class="btn kecil" type="button" id="tTanggal"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="3" y="5" width="18" height="16" rx="2"/><path d="M3 10h18M8 3v4M16 3v4"/></svg>Tanggal</button>
+    <button class="btn kecil" type="button" id="tCentang" aria-label="Tanda centang"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M4 12.5 9.5 18 20 6"/></svg></button>
+    <button class="btn kecil" type="button" id="tSilang" aria-label="Tanda silang"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.6" stroke-linecap="round" aria-hidden="true"><path d="M6 6l12 12M18 6 6 18"/></svg></button>
+    <span class="sep" id="lSep" hidden></span>
+    <div class="ledit" id="lEdit" hidden>
+      <input class="inp" id="eTeks" aria-label="Isi teks" autocomplete="off">
+      <button class="btn kecil" type="button" id="eKecil" aria-label="Perkecil">A−</button>
+      <button class="btn kecil" type="button" id="eBesar" aria-label="Perbesar">A+</button>
+      <div class="seg" id="eWarna" style="padding:2px"><button type="button" data-w="hitam">Hitam</button><button type="button" data-w="biru">Biru</button></div>
+      <button class="btn kecil" type="button" id="eHapus">Hapus</button>
+    </div>
+    <div class="menu-ttd" id="menuTtd" hidden></div>
+  </div>
+  <div class="lpanggung" id="lPanggung">
+    <div class="lhal" id="lHal">
+      <canvas id="lKanvas"></canvas>
+      <svg class="ov" id="lOv" preserveAspectRatio="none"></svg>
+      <div class="litem" id="lItem"></div>
+    </div>
+  </div>
+  <div class="lkaki" id="lKaki">Geser untuk memindahkan. Tarik bulatan di pojok untuk mengubah ukuran.</div>
+</dialog>
+
+<!-- buat tanda tangan -->
+<dialog id="dlgTtd" aria-labelledby="tJudul">
+  <div class="dk"><h2 id="tJudul">Buat tanda tangan</h2><button class="ikon" type="button" data-tutup aria-label="Tutup"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" aria-hidden="true"><path d="M6 6l12 12M18 6 6 18"/></svg></button></div>
+  <div class="di">
+    <div class="seg f" id="ttdMode"><button type="button" data-m="gambar" aria-pressed="true">Gambar di layar</button><button type="button" data-m="foto" aria-pressed="false">Dari foto</button></div>
+    <div id="ttdGambar">
+      <div class="pad-wrap"><canvas id="pad"></canvas><div class="garis"></div><div class="x">×</div></div>
+      <div class="baris" style="margin-top:10px;flex-wrap:wrap">
+        <div class="seg" id="padWarna"><button type="button" data-w="#111827" aria-pressed="true">Hitam</button><button type="button" data-w="#1d3a9e" aria-pressed="false">Biru</button></div>
+        <div class="seg" id="padTebal"><button type="button" data-t="2" aria-pressed="false">Tipis</button><button type="button" data-t="3.4" aria-pressed="true">Sedang</button><button type="button" data-t="5" aria-pressed="false">Tebal</button></div>
+        <span style="flex:1"></span>
+        <button class="btn kecil" type="button" id="padUndo">Urungkan</button>
+        <button class="btn kecil" type="button" id="padHapus">Hapus</button>
+      </div>
+    </div>
+    <div id="ttdFoto" hidden>
+      <label class="btn" for="ttdFile" style="margin-bottom:10px">Pilih foto tanda tangan</label>
+      <input type="file" id="ttdFile" accept="image/*" hidden>
+      <div class="unggah-pratinjau papan" id="ttdPratinjau"><span class="hint">Foto tanda tangan di kertas putih, terang, dan tidak miring.</span></div>
+      <div class="f" style="margin-top:12px"><div class="lbl">Bersihkan latar</div><div class="rentang"><input type="range" id="ttdPeka" min="40" max="95" value="72" aria-label="Kepekaan pembersih latar"><output id="oTtdPeka"></output></div></div>
+      <div class="seg" id="ttdTinta"><button type="button" data-w="asli" aria-pressed="true">Warna asli</button><button type="button" data-w="#111827" aria-pressed="false">Hitam</button><button type="button" data-w="#1d3a9e" aria-pressed="false">Biru</button></div>
+    </div>
+    <p class="hint">Tanda tangan disimpan di browser ini saja supaya bisa dipakai lagi. Kamu bisa menghapusnya kapan saja.</p>
+  </div>
+  <div class="dkaki"><button class="btn" type="button" data-tutup>Batal</button><button class="btn pri" type="button" id="ttdSimpan">Simpan dan pakai</button></div>
+</dialog>
+
+<div class="dropmask" id="dropmask"><div>Lepaskan untuk menambahkan file</div></div>
+<div class="toast" id="toast" role="status" aria-live="polite"><span id="toastTeks"></span><button type="button" id="toastAksi" hidden></button></div>
+<noscript><p style="text-align:center;padding:20px">Alat PDF butuh JavaScript. Aktifkan JavaScript di browsermu.</p></noscript>
+
+<script src="vendor/pdf-lib.min.js"></script>
+<script type="module" src="app.js"></script>
+<script>
+  // Kalau browser terlalu lama tidak menjalankan modul (browser lama), beri tahu pengguna.
+  setTimeout(function () {
+    if (!window.__alatPdfSiap) {
+      var d = document.getElementById('drop');
+      if (d) d.insertAdjacentHTML('afterend', '<p style="text-align:center;color:#b42318;font-weight:600">Browser ini belum didukung. Coba buka di Chrome, Edge, Firefox, atau Safari versi terbaru.</p>');
+    }
+  }, 6000);
+</script>
+</body>
+</html>
